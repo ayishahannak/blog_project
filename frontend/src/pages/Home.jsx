@@ -18,32 +18,6 @@ function Home() {
   const filtered = articles.filter((a) =>
     a.title.toLowerCase().includes(search.toLowerCase())
   );
-  const featured = !search && filtered.length > 0 ? filtered[0] : null;
-  const rest = featured ? filtered.slice(1) : filtered;
-
-  const Card = ({ a }) => (
-    <div className="g-card">
-      <div className="g-top">
-        <div className="g-avatar">{a.author[0].toUpperCase()}</div>
-        <div>
-          <strong>{a.author}</strong>
-          <div className="muted">
-            {new Date(a.created_at).toLocaleDateString()} · {readTime(a.content)} min read
-          </div>
-        </div>
-      </div>
-      <h3>{a.title}</h3>
-      <p className="preview">
-        {a.content.length > 100 ? a.content.slice(0, 100) + "..." : a.content}
-      </p>
-      <div className="actions" style={{ marginTop: 0 }}>
-        <Link to={`/articles/${a.id}`} className="btn btn-outline">Read more →</Link>
-        {currentUser === a.author && (
-          <Link to={`/articles/${a.id}/edit`} className="btn btn-primary">Edit</Link>
-        )}
-      </div>
-    </div>
-  );
 
   return (
     <>
@@ -67,29 +41,33 @@ function Home() {
           onChange={(e) => setSearch(e.target.value)}
         />
 
-        {filtered.length === 0 && <p className="muted center">No articles found.</p>}
+        <h2>Latest articles</h2>
+        {filtered.length === 0 && <p className="muted">No articles found.</p>}
 
-        {featured && (
-          <>
-            <h2>⭐ Featured</h2>
-            <div className="featured">
-              <h2>{featured.title}</h2>
-              <p>
-                {featured.content.length > 200
-                  ? featured.content.slice(0, 200) + "..."
-                  : featured.content}
-              </p>
-              <p className="featured-meta">
-                by {featured.author} · {readTime(featured.content)} min read
-              </p>
-              <Link to={`/articles/${featured.id}`} className="btn h-btn">Read now →</Link>
-            </div>
-          </>
-        )}
-
-        {rest.length > 0 && <h2>Latest articles</h2>}
         <div className="g-grid">
-          {rest.map((a) => <Card key={a.id} a={a} />)}
+          {filtered.map((a) => (
+            <div className="g-card" key={a.id}>
+              <div className="g-top">
+                <div className="g-avatar">{a.author[0].toUpperCase()}</div>
+                <div>
+                  <strong>{a.author}</strong>
+                  <div className="muted">
+                    {new Date(a.created_at).toLocaleDateString()} · {readTime(a.content)} min read
+                  </div>
+                </div>
+              </div>
+              <h3>{a.title}</h3>
+              <p className="preview">
+                {a.content.length > 100 ? a.content.slice(0, 100) + "..." : a.content}
+              </p>
+              <div className="actions" style={{ marginTop: 0 }}>
+                <Link to={`/articles/${a.id}`} className="btn btn-outline">Read more →</Link>
+                {currentUser === a.author && (
+                  <Link to={`/articles/${a.id}/edit`} className="btn btn-primary">Edit</Link>
+                )}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </>
