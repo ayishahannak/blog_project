@@ -7,6 +7,7 @@ const readTime = (text) => Math.max(1, Math.ceil(text.split(" ").length / 200));
 function Home() {
   const [articles, setArticles] = useState([]);
   const [search, setSearch] = useState("");
+  const [mineOnly, setMineOnly] = useState(false);
   const currentUser = localStorage.getItem("username");
   const loggedIn = !!localStorage.getItem("access");
 
@@ -15,9 +16,9 @@ function Home() {
   }, []);
 
   const writers = new Set(articles.map((a) => a.author)).size;
-  const filtered = articles.filter((a) =>
-    a.title.toLowerCase().includes(search.toLowerCase())
-  );
+  const filtered = articles
+    .filter((a) => a.title.toLowerCase().includes(search.toLowerCase()))
+    .filter((a) => !mineOnly || a.author === currentUser);
 
   return (
     <>
@@ -41,7 +42,24 @@ function Home() {
           onChange={(e) => setSearch(e.target.value)}
         />
 
-        <h2>Latest articles</h2>
+        {loggedIn && (
+          <div className="actions" style={{ marginBottom: 16 }}>
+            <button
+              className={`btn ${!mineOnly ? "btn-primary" : "btn-outline"}`}
+              onClick={() => setMineOnly(false)}
+            >
+              All articles
+            </button>
+            <button
+              className={`btn ${mineOnly ? "btn-primary" : "btn-outline"}`}
+              onClick={() => setMineOnly(true)}
+            >
+              My articles
+            </button>
+          </div>
+        )}
+
+        <h2>{mineOnly ? "My articles" : "Latest articles"}</h2>
         {filtered.length === 0 && <p className="muted">No articles found.</p>}
 
         <div className="g-grid">
